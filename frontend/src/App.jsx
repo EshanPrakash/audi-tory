@@ -6,6 +6,24 @@ const API_URL = import.meta.env.VITE_API_URL
 const MAX_TEXT_CHARS = 50_000
 const PLAYBACK_SPEEDS = [0.75, 1, 1.25, 1.5, 2]
 
+// short example notes so first-time users can see what good input looks like
+const EXAMPLE_NOTES = {
+  Photosynthesis: `Photosynthesis is the process by which plants convert sunlight into energy.
+Chlorophyll is the pigment inside plant cells that absorbs light — mostly red and blue wavelengths, reflecting green, which is why plants look green.
+This absorbed light energy drives a two-stage process: the light-dependent reactions and the Calvin cycle.
+In the light-dependent reactions, water molecules are split, releasing oxygen as a byproduct — this is where all atmospheric oxygen comes from.
+The energy captured is stored as ATP and NADPH, which then power the Calvin cycle.
+In the Calvin cycle, CO2 from the air is fixed into glucose using that stored energy.`,
+  'Black Holes': `Black holes form when massive stars — typically more than 20 times the mass of the Sun — exhaust their nuclear fuel and collapse under their own gravity.
+The core collapses so densely that it creates a singularity, a point where known physics breaks down.
+Surrounding the singularity is the event horizon — the boundary beyond which escape velocity exceeds the speed of light, making it a point of no return.
+Black holes are detected indirectly: through gravitational effects on nearby stars, X-ray emissions from accretion disks, and gravitational waves from mergers.`,
+  Stoicism: `Stoicism is a philosophy founded in Athens around 300 BC by Zeno of Citium, later developed by Epictetus, Seneca, and Roman Emperor Marcus Aurelius.
+The central practice is the dichotomy of control: clearly distinguishing what is up to you (your thoughts, values, actions) from what is not (external outcomes, other people, circumstances).
+You focus only on the former and accept the latter with equanimity.
+Virtue — wisdom, courage, justice, temperance — is the only true good. Everything else (wealth, health, reputation) is a "preferred indifferent": nice to have, but not necessary for a good life.`,
+}
+
 // available Polly neural voices
 const VOICES = [
   { id: 'Matthew', label: 'Matthew (Masculine)' },
@@ -44,6 +62,14 @@ export default function App() {
   // clears results and errors when switching between pdf and text mode
   const handleModeSwitch = (newMode) => {
     setMode(newMode)
+    setDownloadUrl(null)
+    setError(null)
+  }
+
+  // loads a sample note into the text box so first-time users can see what good input looks like
+  const loadExample = (key) => {
+    setMode('text')
+    setNotes(EXAMPLE_NOTES[key].trim())
     setDownloadUrl(null)
     setError(null)
   }
@@ -93,6 +119,25 @@ export default function App() {
         Turn your notes into a narrated audio explanation. Upload a PDF or paste text,
         pick a style and voice, and get an MP3 back in seconds.
       </p>
+
+      <details className="about">
+        <summary>How it works</summary>
+        <p>
+          audi-tory sends your notes to an AI model to write a spoken-word script in the
+          style and length you pick, then converts that script to an MP3 with a neural
+          voice. Plain text works best — a few short paragraphs of real notes, not just a
+          topic name. Not sure what to try? Load an example below.
+        </p>
+      </details>
+
+      <div className="example-notes">
+        <span>Try an example:</span>
+        {Object.keys(EXAMPLE_NOTES).map((key) => (
+          <button key={key} type="button" onClick={() => loadExample(key)}>
+            {key}
+          </button>
+        ))}
+      </div>
 
       <div className="mode-toggle">
         <button
