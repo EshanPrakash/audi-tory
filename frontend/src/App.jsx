@@ -24,6 +24,17 @@ You focus only on the former and accept the latter with equanimity.
 Virtue — wisdom, courage, justice, temperance — is the only true good. Everything else (wealth, health, reputation) is a "preferred indifferent": nice to have, but not necessary for a good life.`,
 }
 
+// word count + guidance shown under the length selector
+const LENGTH_INFO = {
+  short: { words: '~200 words', hint: 'Quick review — good for notes that are already short or dense.' },
+  medium: { words: '~800 words', hint: 'Standard study session — good for a few pages of notes.' },
+  long: { words: '~1800 words', hint: 'Deep dive — best for longer or sparse notes that need more elaboration.' },
+}
+
+// rough word count below/above which a length setting is likely to under- or over-shoot the notes
+const SHORT_NOTES_WORDS = 60
+const LONG_NOTES_WORDS = 900
+
 // available Polly neural voices
 const VOICES = [
   { id: 'Matthew', label: 'Matthew (Masculine)' },
@@ -112,6 +123,17 @@ export default function App() {
   // disable submit if loading or if the active input is empty
   const canSubmit = !loading && (mode === 'pdf' ? !!pdf : !!notes.trim())
 
+  // rough heads-up when the selected length seems mismatched with the pasted notes' size
+  const notesWordCount = mode === 'text' ? notes.trim().split(/\s+/).filter(Boolean).length : 0
+  let lengthWarning = null
+  if (mode === 'text' && notesWordCount > 0) {
+    if (length === 'long' && notesWordCount < SHORT_NOTES_WORDS) {
+      lengthWarning = 'Your notes are quite short for Long — the model may pad rather than add real depth. Consider Short or Medium.'
+    } else if (length === 'short' && notesWordCount > LONG_NOTES_WORDS) {
+      lengthWarning = 'Your notes are lengthy for Short — a lot will get cut. Consider Medium or Long to keep more detail.'
+    }
+  }
+
   return (
     <div className="container">
       <h1>audi-tory</h1>
@@ -194,6 +216,8 @@ export default function App() {
             <option value="medium">Medium (~800 words)</option>
             <option value="long">Long (~1800 words)</option>
           </select>
+          <p className="field-hint">{LENGTH_INFO[length].words} — {LENGTH_INFO[length].hint}</p>
+          {lengthWarning && <p className="field-warning">{lengthWarning}</p>}
         </div>
 
         <div className="field">
