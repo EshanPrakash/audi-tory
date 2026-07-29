@@ -89,7 +89,10 @@ export default function App() {
   return (
     <div className="container">
       <h1>audi-tory</h1>
-      <p className="subtitle">Upload your notes. Get audio.</p>
+      <p className="subtitle">
+        Turn your notes into a narrated audio explanation. Upload a PDF or paste text,
+        pick a style and voice, and get an MP3 back in seconds.
+      </p>
 
       <div className="mode-toggle">
         <button
