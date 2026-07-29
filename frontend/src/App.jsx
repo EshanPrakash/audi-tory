@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import './App.css'
 
 // config
 const API_URL = import.meta.env.VITE_API_URL
 const MAX_TEXT_CHARS = 50_000
+const PLAYBACK_SPEEDS = [0.75, 1, 1.25, 1.5, 2]
 
 // available Polly neural voices
 const VOICES = [
@@ -33,6 +34,12 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [downloadUrl, setDownloadUrl] = useState(null)
   const [error, setError] = useState(null)
+  const [playbackRate, setPlaybackRate] = useState(1)
+  const audioRef = useRef(null)
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = playbackRate
+  }, [playbackRate, downloadUrl])
 
   // clears results and errors when switching between pdf and text mode
   const handleModeSwitch = (newMode) => {
@@ -161,6 +168,19 @@ export default function App() {
       {downloadUrl && (
         <div className="result">
           <p>Your audio is ready.</p>
+          <audio ref={audioRef} controls src={downloadUrl} className="audio-player" />
+          <div className="speed-control">
+            <label htmlFor="speed">Speed</label>
+            <select
+              id="speed"
+              value={playbackRate}
+              onChange={(e) => setPlaybackRate(Number(e.target.value))}
+            >
+              {PLAYBACK_SPEEDS.map((speed) => (
+                <option key={speed} value={speed}>{speed}x</option>
+              ))}
+            </select>
+          </div>
           <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download MP3</a>
         </div>
       )}

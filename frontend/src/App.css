@@ -188,6 +188,33 @@ button:disabled {
   font-size: 0.95rem;
 }
 
+.audio-player {
+  width: 100%;
+  margin-bottom: 0.8rem;
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.speed-control label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.speed-control select {
+  width: auto;
+  padding: 0.3rem 1.8rem 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+
 .result a {
   display: inline-block;
   padding: 0.6rem 1.4rem;
