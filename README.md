@@ -36,6 +36,7 @@ Visit **https://audi-tory.vercel.app** and:
 | `Short` | ~200 words | Quick review, sparse notes |
 | `Medium` | ~800 words | Standard study session |
 | `Long` | ~1800 words | Deep dive, dense notes |
+| `Extra Long` | ~3000 words | Maximum coverage, very dense source material |
 
 ### Voices
 

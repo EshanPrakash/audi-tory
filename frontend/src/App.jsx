@@ -36,10 +36,12 @@ const LENGTH_INFO = {
   short: { words: '~200 words', hint: 'Quick review — good for notes that are already short or dense.' },
   medium: { words: '~800 words', hint: 'Standard study session — good for a few pages of notes.' },
   long: { words: '~1800 words', hint: 'Deep dive — best for longer or sparse notes that need more elaboration.' },
+  extra_long: { words: '~3000 words', hint: 'Maximum coverage — best for very dense source material, like full lecture notes or chapters.' },
 }
 
 // rough word count below/above which a length setting is likely to under- or over-shoot the notes
 const SHORT_NOTES_WORDS = 60
+const EXTRA_LONG_NOTES_WORDS = 150
 const LONG_NOTES_WORDS = 900
 
 // available Polly neural voices
@@ -145,7 +147,9 @@ export default function App() {
   const notesWordCount = mode === 'text' ? notes.trim().split(/\s+/).filter(Boolean).length : 0
   let lengthWarning = null
   if (mode === 'text' && notesWordCount > 0) {
-    if (length === 'long' && notesWordCount < SHORT_NOTES_WORDS) {
+    if (length === 'extra_long' && notesWordCount < EXTRA_LONG_NOTES_WORDS) {
+      lengthWarning = 'Your notes are quite short for Extra Long — the model may pad rather than add real depth. Consider Long or Medium.'
+    } else if (length === 'long' && notesWordCount < SHORT_NOTES_WORDS) {
       lengthWarning = 'Your notes are quite short for Long — the model may pad rather than add real depth. Consider Short or Medium.'
     } else if (length === 'short' && notesWordCount > LONG_NOTES_WORDS) {
       lengthWarning = 'Your notes are lengthy for Short — a lot will get cut. Consider Medium or Long to keep more detail.'
@@ -272,6 +276,7 @@ export default function App() {
                     <option value="short">Short (~200 words)</option>
                     <option value="medium">Medium (~800 words)</option>
                     <option value="long">Long (~1800 words)</option>
+                    <option value="extra_long">Extra Long (~3000 words)</option>
                   </select>
                   <p className="field-hint">{LENGTH_INFO[length].words} — {LENGTH_INFO[length].hint}</p>
                   {lengthWarning && <p className="field-warning">{lengthWarning}</p>}

@@ -45,18 +45,26 @@ LENGTH_INSTRUCTIONS = {
         "Go deep. Elaborate extensively on every point, add examples, counterpoints, historical context, and analogies. "
         "Use the notes as a starting point, not a ceiling — the output should be significantly longer than the input."
     ),
+    "extra_long": (
+        "Write approximately 3000 words. "
+        "This is for dense source material — go further than a standard deep dive. Elaborate extensively on every point, "
+        "add examples, counterpoints, historical context, analogies, and nuance. "
+        "Use the notes as a springboard, not a ceiling — the output should be substantially longer and richer than the input."
+    ),
 }
 
 CONCEPTS_LENGTH_INSTRUCTIONS = {
     "short": "Always start by listing all the concepts upfront as instructed. Then for each concept, write one to two sentences — just the essential definition, nothing more.",
     "medium": "Always start by listing all the concepts upfront as instructed. Then for each concept, write a detailed paragraph covering what it is, how it works, and why it matters.",
     "long": "Always start by listing all the concepts upfront as instructed. Then for each concept, go as deep as the concept demands — multiple paragraphs if the concept warrants it.",
+    "extra_long": "Always start by listing all the concepts upfront as instructed. Then for each concept, go into exhaustive depth — several detailed paragraphs covering nuance, historical context, examples, and edge cases, as warranted by the material.",
 }
 
 MAX_TOKENS_MAP = {
     "short": 400,
     "medium": 1200,
     "long": 2500,
+    "extra_long": 4000,
 }
 
 

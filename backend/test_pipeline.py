@@ -52,7 +52,7 @@ def main():
         help="Sample notes to use if no PDF provided (default: photosynthesis)",
     )
     parser.add_argument("--style", choices=["podcast", "readback", "concepts"], default="concepts")
-    parser.add_argument("--length", choices=["short", "medium", "long"], default="short")
+    parser.add_argument("--length", choices=["short", "medium", "long", "extra_long"], default="short")
     parser.add_argument("--voice", default="Matthew", help="Polly neural voice (default: Matthew)")
     args = parser.parse_args()
 
