@@ -125,6 +125,51 @@ Notes:
         raise RuntimeError(f"Bedrock call failed: {e}")
 
 
+RECOMMEND_MAX_CHARS = 6000  # only need a representative sample to classify style/length
+
+RECOMMEND_PROMPT_TEMPLATE = """You are helping a student pick settings for turning study notes into narrated audio.
+
+Choose the best fit from these options:
+- style: "concepts" (identifies and explains several distinct named ideas/terms individually — best when notes cover multiple discrete concepts), "podcast" (conversational rewrite — best for narrative, historical, or casual material), or "readback" (reads notes back faithfully with no expansion — best when the notes are already clear, well-written prose that shouldn't be changed)
+- length: "short" (~200 words, for brief or already-dense notes), "medium" (~800 words, standard notes), "long" (~1800 words, sparse notes needing elaboration), or "extra_long" (~3000 words, very dense or long source material)
+
+Notes:
+{notes}
+
+Respond with ONLY a JSON object, no other text, no markdown formatting: {{"style": "...", "length": "...", "reason": "one short sentence (under 20 words) explaining the pick"}}"""
+
+
+def recommend_settings(notes: str) -> dict:
+    """Uses Bedrock to suggest a style + length for the given notes. Returns {"style", "length", "reason"}."""
+    sample = notes[:RECOMMEND_MAX_CHARS]
+    prompt = RECOMMEND_PROMPT_TEMPLATE.format(notes=sample)
+
+    try:
+        response = bedrock.invoke_model(
+            modelId=MODEL_ID,
+            body=json.dumps({
+                "anthropic_version": "bedrock-2023-05-31",
+                "max_tokens": 150,
+                "messages": [{"role": "user", "content": prompt}]
+            })
+        )
+        text = json.loads(response["body"].read())["content"][0]["text"].strip()
+    except Exception as e:
+        raise RuntimeError(f"Bedrock call failed: {e}")
+
+    text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+
+    try:
+        suggestion = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise RuntimeError(f"Could not parse recommendation from model output: {e}")
+
+    if suggestion.get("style") not in STYLE_INSTRUCTIONS or suggestion.get("length") not in LENGTH_INSTRUCTIONS:
+        raise RuntimeError(f"Model returned an invalid recommendation: {suggestion}")
+
+    return suggestion
+
+
 def synthesize_audio(script: str, voice: str) -> str:
     """starts an async Polly task, polls until done, returns the S3 key of the MP3"""
     task = polly.start_speech_synthesis_task(

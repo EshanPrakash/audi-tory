@@ -389,6 +389,64 @@ label {
   font-weight: 400;
 }
 
+.suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.suggest-button {
+  margin-top: 0;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.suggest-button:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.suggestion-banner {
+  padding: 0.9rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.suggestion-banner p {
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 0.7rem;
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.suggestion-actions button {
+  margin-top: 0;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.suggestion-actions .dismiss {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.suggestion-actions .dismiss:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
 textarea {
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--border);

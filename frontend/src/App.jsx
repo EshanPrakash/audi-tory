@@ -80,6 +80,9 @@ export default function App() {
   const [transcript, setTranscript] = useState(null)
   const [error, setError] = useState(null)
   const [playbackRate, setPlaybackRate] = useState(1)
+  const [suggestion, setSuggestion] = useState(null)
+  const [suggestLoading, setSuggestLoading] = useState(false)
+  const [suggestError, setSuggestError] = useState(null)
   const audioRef = useRef(null)
 
   useEffect(() => {
@@ -92,6 +95,8 @@ export default function App() {
     setDownloadUrl(null)
     setTranscript(null)
     setError(null)
+    setSuggestion(null)
+    setSuggestError(null)
   }
 
   // loads a sample note into the text box so first-time users can see what good input looks like
@@ -101,6 +106,49 @@ export default function App() {
     setDownloadUrl(null)
     setTranscript(null)
     setError(null)
+    setSuggestion(null)
+    setSuggestError(null)
+  }
+
+  // asks the model to suggest a style + length for whatever notes/PDF are currently entered
+  const handleSuggest = async () => {
+    setSuggestLoading(true)
+    setSuggestError(null)
+    setSuggestion(null)
+
+    try {
+      let body
+
+      if (mode === 'pdf') {
+        if (!pdf) throw new Error('Please select a PDF first.')
+        const base64 = await toBase64(pdf)
+        body = { action: 'recommend', pdf: base64 }
+      } else {
+        if (!notes.trim()) throw new Error('Please paste some notes first.')
+        body = { action: 'recommend', notes }
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Could not get a suggestion.')
+      setSuggestion(data)
+    } catch (err) {
+      setSuggestError(err.message)
+    } finally {
+      setSuggestLoading(false)
+    }
+  }
+
+  // applies the suggested style/length to the form
+  const applySuggestion = () => {
+    if (!suggestion) return
+    setStyle(suggestion.style)
+    setLength(suggestion.length)
+    setSuggestion(null)
   }
 
   const handleSubmit = async (e) => {
@@ -258,6 +306,31 @@ export default function App() {
                       placeholder="Paste your notes here..."
                       rows={8}
                     />
+                  </div>
+                )}
+
+                <div className="suggest-row">
+                  <button
+                    type="button"
+                    className="suggest-button"
+                    onClick={handleSuggest}
+                    disabled={suggestLoading || (mode === 'pdf' ? !pdf : !notes.trim())}
+                  >
+                    {suggestLoading ? 'Thinking…' : 'Suggest settings'}
+                  </button>
+                  {suggestError && <span className="field-warning">{suggestError}</span>}
+                </div>
+
+                {suggestion && (
+                  <div className="suggestion-banner">
+                    <p>
+                      Based on your notes, we suggest <strong>{STYLE_INFO.find((s) => s.id === suggestion.style)?.label}</strong> at{' '}
+                      <strong>{LENGTH_INFO[suggestion.length]?.words}</strong> ({suggestion.length.replace('_', ' ')}). {suggestion.reason}
+                    </p>
+                    <div className="suggestion-actions">
+                      <button type="button" onClick={applySuggestion}>Use these</button>
+                      <button type="button" className="dismiss" onClick={() => setSuggestion(null)}>Dismiss</button>
+                    </div>
                   </div>
                 )}
 
