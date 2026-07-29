@@ -488,6 +488,35 @@ button:disabled {
   font-size: 0.95rem;
 }
 
+.transcript {
+  margin-top: 1.2rem;
+  text-align: left;
+}
+
+.transcript summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.transcript p {
+  margin-top: 0.8rem;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
 .audio-player {
   width: 100%;
   margin-bottom: 0.8rem;

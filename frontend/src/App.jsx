@@ -75,6 +75,7 @@ export default function App() {
   const [voice, setVoice] = useState('Matthew')
   const [loading, setLoading] = useState(false)
   const [downloadUrl, setDownloadUrl] = useState(null)
+  const [transcript, setTranscript] = useState(null)
   const [error, setError] = useState(null)
   const [playbackRate, setPlaybackRate] = useState(1)
   const audioRef = useRef(null)
@@ -87,6 +88,7 @@ export default function App() {
   const handleModeSwitch = (newMode) => {
     setMode(newMode)
     setDownloadUrl(null)
+    setTranscript(null)
     setError(null)
   }
 
@@ -95,6 +97,7 @@ export default function App() {
     setMode('text')
     setNotes(EXAMPLE_NOTES[key].trim())
     setDownloadUrl(null)
+    setTranscript(null)
     setError(null)
   }
 
@@ -103,6 +106,7 @@ export default function App() {
     setLoading(true)
     setError(null)
     setDownloadUrl(null)
+    setTranscript(null)
 
     try {
       let body
@@ -126,6 +130,7 @@ export default function App() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Something went wrong.')
       setDownloadUrl(data.url)
+      setTranscript(data.script)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -306,6 +311,13 @@ export default function App() {
                     </select>
                   </div>
                   <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download MP3</a>
+
+                  {transcript && (
+                    <details className="transcript" open>
+                      <summary>Transcript</summary>
+                      <p>{transcript}</p>
+                    </details>
+                  )}
                 </div>
               )}
             </div>

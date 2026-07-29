@@ -155,8 +155,8 @@ def get_download_url(s3_key: str, expires_in: int = 3600) -> str:
     )
 
 
-def run_pipeline(notes: str, style: str, length: str, voice: str, max_chars: int = None) -> str:
-    """full pipeline: notes -> script -> audio -> presigned download URL"""
+def run_pipeline(notes: str, style: str, length: str, voice: str, max_chars: int = None) -> dict:
+    """full pipeline: notes -> script -> audio -> presigned download URL. Returns {"url", "script"}."""
     if max_chars and len(notes) > max_chars:
         raise ValueError(f"Notes exceed {max_chars} character limit.")
     print("Generating script...")
@@ -168,10 +168,10 @@ def run_pipeline(notes: str, style: str, length: str, voice: str, max_chars: int
     print(f"Audio stored at s3://{BUCKET}/{s3_key}")
 
     url = get_download_url(s3_key)
-    return url
+    return {"url": url, "script": script}
 
 
-def run_pipeline_from_pdf(pdf_path: str, style: str, length: str, voice: str, max_chars: int = None) -> str:
+def run_pipeline_from_pdf(pdf_path: str, style: str, length: str, voice: str, max_chars: int = None) -> dict:
     """same as run_pipeline but starts from a PDF file"""
     print(f"Extracting text from {pdf_path}...")
     notes = extract_text_from_pdf(pdf_path)

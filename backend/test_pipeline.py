@@ -57,12 +57,13 @@ def main():
     args = parser.parse_args()
 
     if args.pdf:
-        url = run_pipeline_from_pdf(args.pdf, args.style, args.length, args.voice)
+        result = run_pipeline_from_pdf(args.pdf, args.style, args.length, args.voice)
     else:
         notes = SAMPLE_NOTES[args.notes]
-        url = run_pipeline(notes, args.style, args.length, args.voice)
+        result = run_pipeline(notes, args.style, args.length, args.voice)
 
-    print(f"\nDone! Download URL (valid 1 hour):\n{url}")
+    print(f"\nTranscript:\n{result['script']}")
+    print(f"\nDone! Download URL (valid 1 hour):\n{result['url']}")
 
 
 if __name__ == "__main__":

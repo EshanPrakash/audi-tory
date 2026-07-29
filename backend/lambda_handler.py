@@ -33,17 +33,17 @@ def handler(event, context):
                 tmp.write(pdf_bytes)
                 tmp_path = tmp.name
             try:
-                url = run_pipeline_from_pdf(tmp_path, style, length, voice, max_chars=MAX_TEXT_CHARS)
+                result = run_pipeline_from_pdf(tmp_path, style, length, voice, max_chars=MAX_TEXT_CHARS)
             finally:
                 os.remove(tmp_path)
         elif notes:
             if len(notes) > MAX_TEXT_CHARS:
                 return _response(400, {"error": f"Notes must be under {MAX_TEXT_CHARS} characters."})
-            url = run_pipeline(notes, style, length, voice)
+            result = run_pipeline(notes, style, length, voice)
         else:
             return _response(400, {"error": "Provide either 'pdf' (base64) or 'notes' (text)."})
 
-        return _response(200, {"url": url})
+        return _response(200, {"url": result["url"], "script": result["script"]})
 
     except ValueError as e:
         return _response(400, {"error": str(e)})
