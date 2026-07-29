@@ -24,6 +24,13 @@ You focus only on the former and accept the latter with equanimity.
 Virtue — wisdom, courage, justice, temperance — is the only true good. Everything else (wealth, health, reputation) is a "preferred indifferent": nice to have, but not necessary for a good life.`,
 }
 
+// one-line descriptions shown in the tool sidebar
+const STYLE_INFO = [
+  { id: 'concepts', label: 'Core Concepts', hint: 'Identifies the key concepts and explains each one in depth.' },
+  { id: 'podcast', label: 'Podcast', hint: 'Rewrites your notes as a natural, conversational script.' },
+  { id: 'readback', label: 'Readback', hint: 'Reads your notes back faithfully, no expansion.' },
+]
+
 // word count + guidance shown under the length selector
 const LENGTH_INFO = {
   short: { words: '~200 words', hint: 'Quick review — good for notes that are already short or dense.' },
@@ -41,6 +48,12 @@ const VOICES = [
   { id: 'Joanna', label: 'Joanna (Feminine)' },
   { id: 'Ruth', label: 'Ruth (Feminine)' },
   { id: 'Stephen', label: 'Stephen (Masculine)' },
+]
+
+const HOW_IT_WORKS = [
+  { step: '01', title: 'Upload', body: 'Drop in a PDF or paste your notes directly — no formatting required.' },
+  { step: '02', title: 'Customize', body: 'Pick a style, a length, and a neural voice.' },
+  { step: '03', title: 'Listen', body: 'Get a narrated MP3 back in about 20–30 seconds.' },
 ]
 
 // converts a file object to a base64 string for the API
@@ -135,127 +148,175 @@ export default function App() {
   }
 
   return (
-    <div className="container">
-      <h1>audi-tory</h1>
-      <p className="subtitle">
-        Turn your notes into a narrated audio explanation. Upload a PDF or paste text,
-        pick a style and voice, and get an MP3 back in seconds.
-      </p>
+    <div className="page">
+      <header className="site-header">
+        <a href="#top" className="wordmark">
+          <span className="wordmark-bars" aria-hidden="true">
+            <span /><span /><span /><span />
+          </span>
+          audi-tory
+        </a>
+        <nav className="site-nav">
+          <a href="#how-it-works">How it works</a>
+          <a href="https://github.com/EshanPrakash/audi-tory" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#tool" className="nav-cta">Try it</a>
+        </nav>
+      </header>
 
-      <details className="about">
-        <summary>How it works</summary>
-        <p>
-          audi-tory sends your notes to an AI model to write a spoken-word script in the
-          style and length you pick, then converts that script to an MP3 with a neural
-          voice. Plain text works best — a few short paragraphs of real notes, not just a
-          topic name. Not sure what to try? Load an example below.
-        </p>
-      </details>
+      <main>
+        <section id="top" className="hero">
+          <p className="eyebrow">Notes &rarr; Audio</p>
+          <h1>Turn your notes into something you can actually listen to.</h1>
+          <p className="hero-subtitle">
+            Upload a PDF or paste your notes, pick a style and voice, and get back a
+            narrated MP3 in under a minute.
+          </p>
+          <a href="#tool" className="hero-cta">Get started ↓</a>
+        </section>
 
-      <div className="example-notes">
-        <span>Try an example:</span>
-        {Object.keys(EXAMPLE_NOTES).map((key) => (
-          <button key={key} type="button" onClick={() => loadExample(key)}>
-            {key}
-          </button>
-        ))}
-      </div>
-
-      <div className="mode-toggle">
-        <button
-          type="button"
-          className={mode === 'pdf' ? 'active' : ''}
-          onClick={() => handleModeSwitch('pdf')}
-        >
-          PDF Upload
-        </button>
-        <button
-          type="button"
-          className={mode === 'text' ? 'active' : ''}
-          onClick={() => handleModeSwitch('text')}
-        >
-          Paste Text
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit}>
-        {mode === 'pdf' ? (
-          <div className="field">
-            <label>PDF Notes</label>
-            <input
-              type="file"
-              accept="application/pdf"
-              onChange={(e) => { setPdf(e.target.files[0]); setDownloadUrl(null) }}
-            />
-          </div>
-        ) : (
-          <div className="field">
-            <label>Notes <span className="char-count">{notes.length.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()}</span></label>
-            <textarea
-              value={notes}
-              onChange={(e) => { setNotes(e.target.value); setDownloadUrl(null) }}
-              placeholder="Paste your notes here..."
-              rows={8}
-            />
-          </div>
-        )}
-
-        <div className="field">
-          <label>Style</label>
-          <select value={style} onChange={(e) => setStyle(e.target.value)}>
-            <option value="concepts">Core Concepts</option>
-            <option value="podcast">Podcast</option>
-            <option value="readback">Readback</option>
-          </select>
-        </div>
-
-        <div className="field">
-          <label>Length</label>
-          <select value={length} onChange={(e) => setLength(e.target.value)}>
-            <option value="short">Short (~200 words)</option>
-            <option value="medium">Medium (~800 words)</option>
-            <option value="long">Long (~1800 words)</option>
-          </select>
-          <p className="field-hint">{LENGTH_INFO[length].words} — {LENGTH_INFO[length].hint}</p>
-          {lengthWarning && <p className="field-warning">{lengthWarning}</p>}
-        </div>
-
-        <div className="field">
-          <label>Voice</label>
-          <select value={voice} onChange={(e) => setVoice(e.target.value)}>
-            {VOICES.map((v) => (
-              <option key={v.id} value={v.id}>{v.label}</option>
+        <section id="how-it-works" className="how-it-works">
+          <h2>How it works</h2>
+          <div className="steps">
+            {HOW_IT_WORKS.map((s) => (
+              <div className="step" key={s.step}>
+                <span className="step-number">{s.step}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
             ))}
-          </select>
-        </div>
-
-        <button type="submit" disabled={!canSubmit}>
-          {loading ? 'Generating audio...' : 'Generate Audio'}
-        </button>
-        {loading && <p className="loading-hint">This can take 20–30 seconds. Hang tight.</p>}
-      </form>
-
-      {error && <p className="error">{error}</p>}
-
-      {downloadUrl && (
-        <div className="result">
-          <p>Your audio is ready.</p>
-          <audio ref={audioRef} controls src={downloadUrl} className="audio-player" />
-          <div className="speed-control">
-            <label htmlFor="speed">Speed</label>
-            <select
-              id="speed"
-              value={playbackRate}
-              onChange={(e) => setPlaybackRate(Number(e.target.value))}
-            >
-              {PLAYBACK_SPEEDS.map((speed) => (
-                <option key={speed} value={speed}>{speed}x</option>
-              ))}
-            </select>
           </div>
-          <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download MP3</a>
-        </div>
-      )}
+        </section>
+
+        <section id="tool" className="tool-section">
+          <div className="tool-grid">
+            <aside className="tool-sidebar">
+              <h2>Tips</h2>
+              <ul className="style-legend">
+                {STYLE_INFO.map((s) => (
+                  <li key={s.id}>
+                    <strong>{s.label}</strong>
+                    <span>{s.hint}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="example-notes">
+                <span>Not sure what to paste? Try an example:</span>
+                <div className="example-buttons">
+                  {Object.keys(EXAMPLE_NOTES).map((key) => (
+                    <button key={key} type="button" onClick={() => loadExample(key)}>
+                      {key}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </aside>
+
+            <div className="tool-card">
+              <div className="mode-toggle">
+                <button
+                  type="button"
+                  className={mode === 'pdf' ? 'active' : ''}
+                  onClick={() => handleModeSwitch('pdf')}
+                >
+                  PDF Upload
+                </button>
+                <button
+                  type="button"
+                  className={mode === 'text' ? 'active' : ''}
+                  onClick={() => handleModeSwitch('text')}
+                >
+                  Paste Text
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit}>
+                {mode === 'pdf' ? (
+                  <div className="field">
+                    <label>PDF Notes</label>
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(e) => { setPdf(e.target.files[0]); setDownloadUrl(null) }}
+                    />
+                  </div>
+                ) : (
+                  <div className="field">
+                    <label>Notes <span className="char-count">{notes.length.toLocaleString()} / {MAX_TEXT_CHARS.toLocaleString()}</span></label>
+                    <textarea
+                      value={notes}
+                      onChange={(e) => { setNotes(e.target.value); setDownloadUrl(null) }}
+                      placeholder="Paste your notes here..."
+                      rows={8}
+                    />
+                  </div>
+                )}
+
+                <div className="field">
+                  <label>Style</label>
+                  <select value={style} onChange={(e) => setStyle(e.target.value)}>
+                    <option value="concepts">Core Concepts</option>
+                    <option value="podcast">Podcast</option>
+                    <option value="readback">Readback</option>
+                  </select>
+                </div>
+
+                <div className="field">
+                  <label>Length</label>
+                  <select value={length} onChange={(e) => setLength(e.target.value)}>
+                    <option value="short">Short (~200 words)</option>
+                    <option value="medium">Medium (~800 words)</option>
+                    <option value="long">Long (~1800 words)</option>
+                  </select>
+                  <p className="field-hint">{LENGTH_INFO[length].words} — {LENGTH_INFO[length].hint}</p>
+                  {lengthWarning && <p className="field-warning">{lengthWarning}</p>}
+                </div>
+
+                <div className="field">
+                  <label>Voice</label>
+                  <select value={voice} onChange={(e) => setVoice(e.target.value)}>
+                    {VOICES.map((v) => (
+                      <option key={v.id} value={v.id}>{v.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <button type="submit" disabled={!canSubmit}>
+                  {loading ? 'Generating audio...' : 'Generate Audio'}
+                </button>
+                {loading && <p className="loading-hint">This can take 20–30 seconds. Hang tight.</p>}
+              </form>
+
+              {error && <p className="error">{error}</p>}
+
+              {downloadUrl && (
+                <div className="result">
+                  <p>Your audio is ready.</p>
+                  <audio ref={audioRef} controls src={downloadUrl} className="audio-player" />
+                  <div className="speed-control">
+                    <label htmlFor="speed">Speed</label>
+                    <select
+                      id="speed"
+                      value={playbackRate}
+                      onChange={(e) => setPlaybackRate(Number(e.target.value))}
+                    >
+                      {PLAYBACK_SPEEDS.map((speed) => (
+                        <option key={speed} value={speed}>{speed}x</option>
+                      ))}
+                    </select>
+                  </div>
+                  <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download MP3</a>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <span>audi-tory — MIT licensed</span>
+        <a href="https://github.com/EshanPrakash/audi-tory" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </footer>
     </div>
   )
 }
