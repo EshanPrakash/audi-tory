@@ -339,6 +339,36 @@ main {
   background: var(--surface-2);
 }
 
+.tone-toggle {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tone-toggle button {
+  flex: 1;
+  margin: 0;
+  padding: 0.5rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tone-toggle button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.tone-toggle button:hover:not(.active) {
+  background: var(--surface-2);
+}
+
 form {
   display: flex;
   flex-direction: column;

@@ -14,12 +14,31 @@ s3 = boto3.client("s3", region_name=AWS_REGION)
 bedrock = boto3.client("bedrock-runtime", region_name=AWS_REGION)
 polly = boto3.client("polly", region_name=AWS_REGION)
 
-STYLE_INSTRUCTIONS = {
-    "podcast": (
+PODCAST_CONTENT_DISCIPLINE = (
+    "Expand only on what's needed to explain the material clearly, using context, examples, and analogies "
+    "grounded in the notes. Do not add tangential meta-commentary, editorializing asides, or filler remarks "
+    "that go beyond explaining the content itself — tone should change the phrasing and register, not the "
+    "substance or scope of what's covered."
+)
+
+PODCAST_TONE_INSTRUCTIONS = {
+    "personable": (
         "Transform these notes into a natural, conversational podcast script. "
         "Write as if one person is casually explaining the topic to a friend. "
-        "Expand on ideas, add flow between points, and make it engaging."
+        f"Add flow between points and make it engaging. {PODCAST_CONTENT_DISCIPLINE}"
     ),
+    "dry": (
+        "Transform these notes into a natural, flowing narrated script, like a polished educational podcast "
+        "segment. Present the material in a precise, well-paced tone. Avoid personification and dramatic "
+        "metaphor — prefer neutral, technical phrasing (say 'gravitational collapse becomes irreversible', "
+        "not 'gravity claims victory'). Do not address the listener directly — avoid 'you', 'we', 'let's', "
+        "rhetorical questions aimed at the audience, or casual filler like 'so basically' or 'you know'. "
+        f"Add flow between points, but keep delivery restrained and informative. {PODCAST_CONTENT_DISCIPLINE}"
+    ),
+}
+
+STYLE_INSTRUCTIONS = {
+    "podcast": PODCAST_TONE_INSTRUCTIONS["personable"],
     "readback": (
         "Read back these notes clearly and faithfully. "
         "Do not add extra commentary or expand beyond what is written. "
@@ -79,11 +98,13 @@ def extract_text_from_pdf(pdf_path: str) -> str:
     return text
 
 
-def generate_script(notes: str, style: str, length: str) -> str:
+def generate_script(notes: str, style: str, length: str, tone: str = "personable") -> str:
     if style not in STYLE_INSTRUCTIONS:
         raise ValueError(f"Invalid style '{style}'. Choose from: {list(STYLE_INSTRUCTIONS)}")
     if length not in LENGTH_INSTRUCTIONS:
         raise ValueError(f"Invalid length '{length}'. Choose from: {list(LENGTH_INSTRUCTIONS)}")
+    if style == "podcast" and tone not in PODCAST_TONE_INSTRUCTIONS:
+        raise ValueError(f"Invalid tone '{tone}'. Choose from: {list(PODCAST_TONE_INSTRUCTIONS)}")
 
     if style == "readback":
         length_instruction = ""
@@ -92,7 +113,9 @@ def generate_script(notes: str, style: str, length: str) -> str:
     else:
         length_instruction = LENGTH_INSTRUCTIONS[length]
 
-    prompt = f"""{STYLE_INSTRUCTIONS[style]} {length_instruction}
+    style_instruction = PODCAST_TONE_INSTRUCTIONS[tone] if style == "podcast" else STYLE_INSTRUCTIONS[style]
+
+    prompt = f"""{style_instruction} {length_instruction}
 
 STRICT RULES:
 - Output ONLY the words to be spoken, nothing else.
@@ -208,12 +231,12 @@ def get_download_url(s3_key: str, expires_in: int = 3600) -> str:
     )
 
 
-def run_pipeline(notes: str, style: str, length: str, voice: str, max_chars: int = None) -> dict:
+def run_pipeline(notes: str, style: str, length: str, voice: str, tone: str = "personable", max_chars: int = None) -> dict:
     """full pipeline: notes -> script -> audio -> presigned download URL. Returns {"url", "script"}."""
     if max_chars and len(notes) > max_chars:
         raise ValueError(f"Notes exceed {max_chars} character limit.")
     print("Generating script...")
-    script = generate_script(notes, style, length)
+    script = generate_script(notes, style, length, tone)
     print(f"Script generated ({len(script)} chars)")
 
     print("Synthesizing audio...")
@@ -224,11 +247,11 @@ def run_pipeline(notes: str, style: str, length: str, voice: str, max_chars: int
     return {"url": url, "script": script}
 
 
-def run_pipeline_from_pdf(pdf_path: str, style: str, length: str, voice: str, max_chars: int = None) -> dict:
+def run_pipeline_from_pdf(pdf_path: str, style: str, length: str, voice: str, tone: str = "personable", max_chars: int = None) -> dict:
     """same as run_pipeline but starts from a PDF file"""
     print(f"Extracting text from {pdf_path}...")
     notes = extract_text_from_pdf(pdf_path)
     print(f"Extracted {len(notes)} chars from PDF")
     if max_chars and len(notes) > max_chars:
         raise ValueError(f"PDF contains too much text (>{max_chars} chars). Use a shorter document.")
-    return run_pipeline(notes, style, length, voice)
+    return run_pipeline(notes, style, length, voice, tone)

@@ -44,6 +44,12 @@ const SHORT_NOTES_WORDS = 60
 const EXTRA_LONG_NOTES_WORDS = 150
 const LONG_NOTES_WORDS = 900
 
+// tone options shown only when Podcast style is selected
+const PODCAST_TONES = [
+  { id: 'personable', label: 'Personable', hint: 'Casual — like a friend explaining it to you.' },
+  { id: 'dry', label: 'Professional', hint: 'Polished and informative, no direct address to the listener.' },
+]
+
 // available Polly neural voices
 const VOICES = [
   { id: 'Matthew', label: 'Matthew (Masculine)' },
@@ -73,6 +79,7 @@ export default function App() {
   const [pdf, setPdf] = useState(null)
   const [notes, setNotes] = useState('')
   const [style, setStyle] = useState('concepts')
+  const [tone, setTone] = useState('personable')
   const [length, setLength] = useState('short')
   const [voice, setVoice] = useState('Matthew')
   const [loading, setLoading] = useState(false)
@@ -165,11 +172,11 @@ export default function App() {
         if (!pdf) throw new Error('Please select a PDF.')
         if (pdf.size > 5 * 1024 * 1024) throw new Error('PDF must be under 5MB.')
         const base64 = await toBase64(pdf)
-        body = { pdf: base64, style, length, voice }
+        body = { pdf: base64, style, length, voice, tone }
       } else {
         if (!notes.trim()) throw new Error('Please paste some notes.')
         if (notes.length > MAX_TEXT_CHARS) throw new Error(`Notes must be under ${MAX_TEXT_CHARS.toLocaleString()} characters.`)
-        body = { notes, style, length, voice }
+        body = { notes, style, length, voice, tone }
       }
 
       const res = await fetch(API_URL, {
@@ -342,6 +349,25 @@ export default function App() {
                     <option value="readback">Readback</option>
                   </select>
                 </div>
+
+                {style === 'podcast' && (
+                  <div className="field">
+                    <label>Tone</label>
+                    <div className="tone-toggle">
+                      {PODCAST_TONES.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={tone === t.id ? 'active' : ''}
+                          onClick={() => setTone(t.id)}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="field-hint">{PODCAST_TONES.find((t) => t.id === tone)?.hint}</p>
+                  </div>
+                )}
 
                 <div className="field">
                   <label>Length</label>

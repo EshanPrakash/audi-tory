@@ -2,7 +2,7 @@ import json
 import base64
 import tempfile
 import os
-from pipeline import run_pipeline, recommend_settings, extract_text_from_pdf
+from pipeline import run_pipeline, recommend_settings, extract_text_from_pdf, PODCAST_TONE_INSTRUCTIONS
 
 VALID_VOICES = {'Matthew', 'Joanna', 'Ruth', 'Stephen'}
 MAX_PDF_BYTES = 5 * 1024 * 1024
@@ -17,6 +17,7 @@ def handler(event, context):
         style = body.get("style", "concepts")
         length = body.get("length", "short")
         voice = body.get("voice", "Matthew")
+        tone = body.get("tone", "personable")
 
         notes = _extract_notes(body)
 
@@ -25,8 +26,10 @@ def handler(event, context):
 
         if voice not in VALID_VOICES:
             return _response(400, {"error": f"Invalid voice. Choose from: {sorted(VALID_VOICES)}"})
+        if style == "podcast" and tone not in PODCAST_TONE_INSTRUCTIONS:
+            return _response(400, {"error": f"Invalid tone. Choose from: {sorted(PODCAST_TONE_INSTRUCTIONS)}"})
 
-        result = run_pipeline(notes, style, length, voice)
+        result = run_pipeline(notes, style, length, voice, tone)
         return _response(200, {"url": result["url"], "script": result["script"]})
 
     except ValueError as e:
